@@ -1,0 +1,47 @@
+package scene
+
+import (
+	"image"
+	"image/color"
+)
+
+const capFallPerSecond = 0.5
+
+var heat = []color.RGBA{rgb(0x00d75f), rgb(0xffe600), rgb(0xff2d2d)}
+
+// Bars draws one bar per level, with a cap that hangs at the recent peak.
+type Bars struct {
+	levels, caps []float64
+}
+
+func (b *Bars) Update(levels []float64, seconds float64) {
+	if len(levels) != len(b.caps) {
+		b.caps = make([]float64, len(levels))
+	}
+	b.levels = levels
+	for i, level := range levels {
+		b.caps[i] = max(level, b.caps[i]-capFallPerSecond*seconds)
+	}
+}
+
+func (b *Bars) Draw(img *image.RGBA) {
+	if len(b.levels) == 0 {
+		return
+	}
+	width, height := img.Rect.Dx(), img.Rect.Dy()
+	barAt := func(x int) int { return x * len(b.levels) / width }
+	roomForGaps := width >= 3*len(b.levels)
+	for x := range width {
+		bar := barAt(x)
+		if roomForGaps && barAt(x+1) != bar {
+			continue
+		}
+		top := int(b.levels[bar] * float64(height))
+		for y := range top {
+			img.SetRGBA(x, height-1-y, blend(heat, float64(y)/float64(height)))
+		}
+		if hanging := int(b.caps[bar] * float64(height-1)); hanging > 0 {
+			img.SetRGBA(x, height-1-hanging, rgb(0xffffff))
+		}
+	}
+}
