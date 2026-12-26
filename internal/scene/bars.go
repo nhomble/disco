@@ -5,7 +5,10 @@ import (
 	"image/color"
 )
 
-const capFallPerSecond = 0.5
+const (
+	capFallPerSecond = 0.5
+	capThickness     = 2
+)
 
 var heat = []color.RGBA{rgb(0x00d75f), rgb(0xffe600), rgb(0xff2d2d)}
 
@@ -40,8 +43,10 @@ func (b *Bars) Draw(img *image.RGBA) {
 		for y := range top {
 			img.SetRGBA(x, height-1-y, blend(heat, float64(y)/float64(height)))
 		}
-		if hanging := int(b.caps[bar] * float64(height-1)); hanging > 0 {
-			img.SetRGBA(x, height-1-hanging, rgb(0xffffff))
+		if hanging := int(b.caps[bar] * float64(height/capThickness-1)); hanging > 0 {
+			for y := range capThickness {
+				img.SetRGBA(x, height-1-hanging*capThickness-y, rgb(0xffffff))
+			}
 		}
 	}
 }

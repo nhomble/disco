@@ -13,6 +13,8 @@ import (
 )
 
 const (
+	cellWidth, cellHeight = 2, 4
+
 	CtrlC = 3 // raw mode delivers it as a key instead of a signal
 
 	enter = "\033[?1049h\033[?25l" // separate screen, hidden cursor
@@ -68,13 +70,13 @@ func (s *Screen) Keys() <-chan byte {
 }
 
 // NewImage returns a black image that fills the terminal at its current size.
-// Each character cell holds two pixels, one above the other.
+// A character cell is twice as tall as it is wide, so 2 by 4 pixels are square.
 func (s *Screen) NewImage() (*image.RGBA, error) {
 	columns, rows, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil {
 		return nil, err
 	}
-	return image.NewRGBA(image.Rect(0, 0, columns, rows*2)), nil
+	return image.NewRGBA(image.Rect(0, 0, columns*cellWidth, rows*cellHeight)), nil
 }
 
 func (s *Screen) Show(img *image.RGBA) error {
@@ -82,8 +84,6 @@ func (s *Screen) Show(img *image.RGBA) error {
 	return err
 }
 
-// encode draws upper half blocks: the text color is the top pixel and the
-// background is the bottom one.
 func encode(img *image.RGBA) []byte {
 	var out []byte
 	setColor := func(layer string, c color.RGBA) {
@@ -95,19 +95,20 @@ func encode(img *image.RGBA) []byte {
 		out = strconv.AppendUint(out, uint64(c.B), 10)
 		out = append(out, 'm')
 	}
-	for row := range img.Rect.Dy() / 2 {
+	for row := range img.Rect.Dy() / cellHeight {
 		out = append(out, "\033["+strconv.Itoa(row+1)+";1H"...)
-		var top, bottom color.RGBA
-		for x := range img.Rect.Dx() {
-			nextTop, nextBottom := img.RGBAAt(x, 2*row), img.RGBAAt(x, 2*row+1)
-			if x == 0 || nextTop != top {
-				setColor("38", nextTop)
+		var text, background color.RGBA
+		for column := range img.Rect.Dx() / cellWidth {
+			c := newCell(img, column*cellWidth, row*cellHeight)
+			if column == 0 || c.text != text {
+				setColor("38", c.text)
+				text = c.text
 			}
-			if x == 0 || nextBottom != bottom {
-				setColor("48", nextBottom)
+			if column == 0 || c.shape != fullBlock && c.background != background {
+				setColor("48", c.background)
+				background = c.background
 			}
-			top, bottom = nextTop, nextBottom
-			out = append(out, "▀"...)
+			out = append(out, shapes[c.shape]...)
 		}
 	}
 	return out

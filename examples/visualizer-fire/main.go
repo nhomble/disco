@@ -9,6 +9,8 @@ import (
 	"github.com/nhomble/visualizer/viz"
 )
 
+const pixelsPerFrame = 2 // how fast the flames rise
+
 type fire struct {
 	levels        []float64
 	heat          []float64
@@ -24,7 +26,9 @@ func (f *fire) Draw(img *image.RGBA) {
 		f.width, f.height = width, height
 		f.heat = make([]float64, width*height)
 	}
-	f.burn()
+	for range pixelsPerFrame {
+		f.burn()
+	}
 	for i, heat := range f.heat {
 		img.SetRGBA(i%f.width, i/f.width, flame(heat))
 	}
