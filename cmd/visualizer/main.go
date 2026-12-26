@@ -5,9 +5,9 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"image"
 	"log"
 	"os"
+	"os/exec"
 	"os/signal"
 	"slices"
 	"strings"
@@ -16,26 +16,22 @@ import (
 
 	"golang.org/x/term"
 
+	"github.com/nhomble/visualizer/internal/remote"
 	"github.com/nhomble/visualizer/internal/scene"
 	"github.com/nhomble/visualizer/internal/terminal"
+	"github.com/nhomble/visualizer/viz"
 )
-
-// A Scene turns levels from 0 to 1 into a moving picture.
-type Scene interface {
-	Update(levels []float64, seconds float64)
-	Draw(img *image.RGBA)
-}
 
 var (
 	sceneNames = []string{"bars", "waterfall", "kaleidoscope"}
-	scenes     = []Scene{&scene.Bars{}, &scene.Waterfall{}, &scene.Kaleidoscope{}}
+	scenes     = []viz.Scene{&scene.Bars{}, &scene.Waterfall{}, &scene.Kaleidoscope{}}
 )
 
 func main() {
 	log.SetFlags(0)
 	log.SetPrefix("visualizer: ")
 
-	name := flag.String("scene", sceneNames[0], strings.Join(sceneNames, ", "))
+	name := flag.String("scene", sceneNames[0], strings.Join(sceneNames, ", ")+", or NAME to run visualizer-NAME from the PATH")
 	fps := flag.Int("fps", 30, "frames drawn per second")
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(),
@@ -46,29 +42,41 @@ func main() {
 	}
 	flag.Parse()
 
-	current := slices.Index(sceneNames, *name)
 	switch {
 	case flag.NArg() > 0:
 		usageError("unexpected argument %q", flag.Arg(0))
-	case current < 0:
-		usageError("no scene called %q", *name)
 	case *fps < 1 || *fps > 120:
 		usageError("-fps must be between 1 and 120")
 	case term.IsTerminal(int(os.Stdin.Fd())):
 		usageError("nothing is piped in")
 	}
-	if err := run(current, *fps); err != nil {
+	if err := run(*name, *fps); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(current, fps int) error {
+func run(name string, fps int) error {
+	current := slices.Index(sceneNames, name)
+	if current < 0 {
+		program, err := exec.LookPath("visualizer-" + name)
+		if err != nil {
+			return fmt.Errorf("no scene called %q, and no visualizer-%s on the PATH", name, name)
+		}
+		plugin, err := remote.Open(program)
+		if err != nil {
+			return err
+		}
+		defer plugin.Close()
+		current = len(scenes)
+		scenes = append(scenes, plugin)
+	}
+
 	screen, err := terminal.Open()
 	if err != nil {
 		return err
 	}
 	defer screen.Close()
-	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
 	defer cancel()
 
 	frames := readFrames(os.Stdin)
@@ -104,6 +112,9 @@ func run(current, fps int) error {
 			}
 			scenes[current].Update(levels, now.Sub(drawn).Seconds())
 			scenes[current].Draw(img)
+			if plugin, ok := scenes[current].(*remote.Scene); ok && plugin.Err() != nil {
+				return plugin.Err()
+			}
 			if err := screen.Show(img); err != nil {
 				return err
 			}

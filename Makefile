@@ -16,4 +16,4 @@ clean:
 	rm -f visualizer
 
 install:
-	go install -ldflags="-w -s" ./cmd/visualizer
+	go install -ldflags="-w -s" ./cmd/... ./examples/...

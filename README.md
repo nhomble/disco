@@ -29,3 +29,19 @@ Or your music, with [bpm](https://github.com/nhomble/bpm):
 ```sh
 bpm -f -json | jq --unbuffered -r '.bands | join(" ")' | visualizer
 ```
+
+## Your own scenes
+
+A scene can be a separate program, named `visualizer-NAME` and on your `PATH`:
+
+```go
+package main
+
+import "github.com/nhomble/visualizer/viz"
+
+func main() { viz.Serve(&myScene{}) }
+```
+
+`myScene` needs the two methods of `viz.Scene`. Run it with
+`visualizer -scene NAME`. See [fire](examples/visualizer-fire/main.go) for a
+complete one.
