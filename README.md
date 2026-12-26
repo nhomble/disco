@@ -30,6 +30,15 @@ Or your music, with [bpm](https://github.com/nhomble/bpm):
 bpm -f -json | jq --unbuffered -r '.bands | join(" ")' | visualizer
 ```
 
+## Plugins
+
+```sh
+make registry && python3 -m http.server -d registry 8000 &
+export VISUALIZER_REGISTRY=http://localhost:8000
+visualizer install fire
+producer | visualizer -scene fire
+```
+
 ## Your own scenes
 
 A scene can be a separate program, named `visualizer-NAME` and on your `PATH`:

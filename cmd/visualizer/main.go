@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"os/exec"
 	"os/signal"
 	"slices"
 	"strings"
@@ -35,12 +34,23 @@ func main() {
 	fps := flag.Int("fps", 30, "frames drawn per second")
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(),
-			"usage: producer | visualizer [-scene name] [-fps n]\n\n",
+			"usage: producer | visualizer [-scene name] [-fps n]\n",
+			"       visualizer install plugin\n\n",
 			"Each line of input is one frame of numbers from 0 to 1, separated by spaces.\n",
 			"Press space for the next scene and q to quit.\n\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
+
+	if flag.Arg(0) == "install" {
+		if flag.NArg() != 2 {
+			usageError("install needs the name of one plugin")
+		}
+		if err := install(flag.Arg(1)); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	switch {
 	case flag.NArg() > 0:
@@ -58,9 +68,9 @@ func main() {
 func run(name string, fps int) error {
 	current := slices.Index(sceneNames, name)
 	if current < 0 {
-		program, err := exec.LookPath("visualizer-" + name)
+		program, err := findPlugin(name)
 		if err != nil {
-			return fmt.Errorf("no scene called %q, and no visualizer-%s on the PATH", name, name)
+			return err
 		}
 		plugin, err := remote.Open(program)
 		if err != nil {

@@ -13,9 +13,12 @@ import (
 	"github.com/hashicorp/go-plugin"
 )
 
+// ProtocolVersion must grow when a change would break existing plugins.
+const ProtocolVersion = 1
+
 // The cookie only makes a plugin explain itself when a person runs it directly.
 var handshake = plugin.HandshakeConfig{
-	ProtocolVersion:  1,
+	ProtocolVersion:  ProtocolVersion,
 	MagicCookieKey:   "VISUALIZER_PLUGIN",
 	MagicCookieValue: "scene",
 }

@@ -5,6 +5,7 @@ go 1.26.2
 require (
 	github.com/hashicorp/go-hclog v1.6.3
 	github.com/hashicorp/go-plugin v1.8.0
+	golang.org/x/mod v0.44.0
 	golang.org/x/term v0.49.0
 )
 

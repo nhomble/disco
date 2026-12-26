@@ -1,4 +1,4 @@
-.PHONY: all build test fmt clean install
+.PHONY: all build test fmt clean install registry
 
 all: build
 
@@ -13,7 +13,10 @@ fmt:
 	go fmt ./...
 
 clean:
-	rm -f visualizer
+	rm -rf visualizer registry
 
 install:
-	go install -ldflags="-w -s" ./cmd/... ./examples/...
+	go install -ldflags="-w -s" ./cmd/...
+
+registry:
+	./scripts/registry.sh
