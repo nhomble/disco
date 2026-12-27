@@ -101,7 +101,7 @@ func TestKaleidoscopeIsMirrored(t *testing.T) {
 			c := img.RGBAAt(x, y)
 			colors[c] = true
 			for _, mirrored := range []color.RGBA{img.RGBAAt(width-1-x, y), img.RGBAAt(x, height-1-y)} {
-				if !close(c, mirrored) {
+				if mirrored != c {
 					t.Fatalf("(%d,%d) is %v but its mirror is %v", x, y, c, mirrored)
 				}
 			}
@@ -110,10 +110,4 @@ func TestKaleidoscopeIsMirrored(t *testing.T) {
 	if len(colors) < 100 {
 		t.Errorf("only %d colors", len(colors))
 	}
-}
-
-// close allows for rounding.
-func close(a, b color.RGBA) bool {
-	near := func(a, b uint8) bool { return max(a, b)-min(a, b) <= 1 }
-	return near(a.R, b.R) && near(a.G, b.G) && near(a.B, b.B)
 }
