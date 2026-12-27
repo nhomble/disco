@@ -31,7 +31,7 @@ func (b *Bars) Draw(img *image.RGBA) {
 	if len(b.levels) == 0 {
 		return
 	}
-	width, height := img.Rect.Dx(), img.Rect.Dy()
+	width := img.Rect.Dx()
 	barAt := func(x int) int { return x * len(b.levels) / width }
 	roomForGaps := width >= 3*len(b.levels)
 	for x := range width {
@@ -39,14 +39,23 @@ func (b *Bars) Draw(img *image.RGBA) {
 		if roomForGaps && barAt(x+1) != bar {
 			continue
 		}
-		top := int(b.levels[bar] * float64(height))
-		for y := range top {
-			img.SetRGBA(x, height-1-y, blend(heat, float64(y)/float64(height)))
-		}
-		if hanging := int(b.caps[bar] * float64(height/capThickness-1)); hanging > 0 {
-			for y := range capThickness {
-				img.SetRGBA(x, height-1-hanging*capThickness-y, rgb(0xffffff))
-			}
+		drawBar(img, x, b.levels[bar])
+		drawCap(img, x, b.caps[bar])
+	}
+}
+
+func drawBar(img *image.RGBA, x int, level float64) {
+	height := img.Rect.Dy()
+	for y := range int(level * float64(height)) {
+		img.SetRGBA(x, height-1-y, blend(heat, float64(y)/float64(height)))
+	}
+}
+
+func drawCap(img *image.RGBA, x int, level float64) {
+	height := img.Rect.Dy()
+	if hanging := int(level * float64(height/capThickness-1)); hanging > 0 {
+		for y := range capThickness {
+			img.SetRGBA(x, height-1-hanging*capThickness-y, rgb(0xffffff))
 		}
 	}
 }
