@@ -8,6 +8,13 @@ A music visualizer for your terminal.
 brew install nhomble/tap/disco
 ```
 
+On Windows, with [Scoop](https://scoop.sh):
+
+```powershell
+scoop bucket add nhomble https://github.com/nhomble/scoop-bucket
+scoop install nhomble/disco
+```
+
 Or with Go:
 
 ```sh
