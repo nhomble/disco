@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"os/signal"
 	"path/filepath"
 	"syscall"
@@ -33,20 +32,6 @@ func install(name string) error {
 	}
 	fmt.Printf("installed %s %s in %s\n", name, version, dir)
 	return nil
-}
-
-// findPlugin looks where install puts plugins, then on the PATH.
-func findPlugin(name string) (string, error) {
-	if dir, err := ownDir(); err == nil {
-		if program, err := exec.LookPath(filepath.Join(dir, "disco-"+name)); err == nil {
-			return program, nil
-		}
-	}
-	program, err := exec.LookPath("disco-" + name)
-	if err != nil {
-		return "", fmt.Errorf("no scene called %q, and no disco-%s on the PATH", name, name)
-	}
-	return program, nil
 }
 
 // ownDir is the folder that disco itself is in.
