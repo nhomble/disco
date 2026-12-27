@@ -50,8 +50,7 @@ type download struct {
 	SHA256 string `json:"sha256"`
 }
 
-// Program is the file name of the plugin that draws the named scene.
-func Program(name string) string {
+func programFile(name string) string {
 	if runtime.GOOS == "windows" {
 		return "visualizer-" + name + ".exe"
 	}
@@ -89,7 +88,7 @@ func Install(ctx context.Context, base, name string, protocol uint, dir string) 
 	if err != nil {
 		return "", err
 	}
-	return version, fetch(ctx, source, file.SHA256, filepath.Join(dir, Program(name)))
+	return version, fetch(ctx, source, file.SHA256, filepath.Join(dir, programFile(name)))
 }
 
 func newest(releases []release, protocol uint) (string, error) {

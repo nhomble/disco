@@ -55,7 +55,7 @@ func TestInstallPicksNewestCompatible(t *testing.T) {
 	if err != nil || version != "0.10.0" {
 		t.Fatalf("got version %q, error %v", version, err)
 	}
-	path := filepath.Join(dir, Program("fire"))
+	path := filepath.Join(dir, programFile("fire"))
 	if got, err := os.ReadFile(path); err != nil || string(got) != program {
 		t.Errorf("got %q, error %v", got, err)
 	}
@@ -66,7 +66,7 @@ func TestInstallPicksNewestCompatible(t *testing.T) {
 
 func TestWrongChecksumKeepsTheOldFile(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, Program("fire"))
+	path := filepath.Join(dir, programFile("fire"))
 	if err := os.WriteFile(path, []byte("old"), 0o755); err != nil {
 		t.Fatal(err)
 	}
