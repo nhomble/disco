@@ -1,8 +1,8 @@
 package main
 
 import (
+	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"os"
 	"os/signal"
@@ -13,13 +13,10 @@ import (
 	"github.com/nhomble/disco/internal/remote"
 )
 
-const registryVariable = "DISCO_REGISTRY"
+const defaultRegistry = "https://raw.githubusercontent.com/nhomble/disco-registry/main/public"
 
 func install(name string) error {
-	base := os.Getenv(registryVariable)
-	if base == "" {
-		return errors.New("set " + registryVariable + " to the address of a registry")
-	}
+	base := cmp.Or(os.Getenv("DISCO_REGISTRY"), defaultRegistry)
 	dir, err := ownDir()
 	if err != nil {
 		return err

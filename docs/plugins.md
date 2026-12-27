@@ -5,11 +5,10 @@ A plugin is a separate program that draws one scene. The program for the scene
 
 ## Install a plugin
 
-Plugins come from a [registry](https://github.com/nhomble/disco-registry). Tell
-disco where it is, then install by name:
+Install plugins by name from the
+[registry](https://github.com/nhomble/disco-registry):
 
 ```sh
-export DISCO_REGISTRY=http://localhost:8000
 disco install fire
 producer | disco -scene fire
 ```
@@ -18,8 +17,8 @@ This picks the newest version for your machine, checks its checksum and puts
 `disco-fire` next to `disco`. Install again to upgrade, or delete the file to
 uninstall.
 
-A plugin does not have to come from a registry: disco also runs any
-`disco-NAME` on your `PATH`.
+To use another registry, set `DISCO_REGISTRY` to its address. A plugin does not
+have to come from one: disco also runs any `disco-NAME` on your `PATH`.
 
 Plugins run with your permissions, like any other program, so only install ones
 you trust.
