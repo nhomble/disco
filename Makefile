@@ -1,4 +1,4 @@
-.PHONY: all build test fmt clean install registry
+.PHONY: all build test fmt clean install
 
 all: build
 
@@ -13,10 +13,7 @@ fmt:
 	go fmt ./...
 
 clean:
-	rm -rf disco registry
+	rm -f disco
 
 install:
 	go install -ldflags="-w -s" ./cmd/...
-
-registry:
-	./scripts/registry.sh

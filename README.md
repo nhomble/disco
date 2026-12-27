@@ -32,17 +32,12 @@ bpm -f -json | jq --unbuffered -r '.bands | join(" ")' | disco
 
 ## Plugins
 
-```sh
-make registry
-python3 -m http.server -d registry 8000
-```
-
-Then, in another terminal:
+Plugins come from a [registry](https://github.com/nhomble/disco-registry):
 
 ```sh
 export DISCO_REGISTRY=http://localhost:8000
-disco install fire
-producer | disco -scene fire
+disco install snow
+producer | disco -scene snow
 ```
 
 ## Your own scenes
@@ -58,5 +53,5 @@ func main() { disco.Serve(&myScene{}) }
 ```
 
 `myScene` needs the two methods of `disco.Scene`. Run it with
-`disco -scene NAME`. See [fire](examples/disco-fire/main.go) for a
-complete one.
+`disco -scene NAME`. See
+[disco-snow](https://github.com/nhomble/disco-snow) for a complete one.
