@@ -1,7 +1,7 @@
 # Plugins
 
 A plugin is a separate program that draws one scene. The program for the scene
-`snow` is called `disco-snow`.
+`fire` is called `disco-fire`.
 
 ## Install a plugin
 
@@ -10,12 +10,12 @@ disco where it is, then install by name:
 
 ```sh
 export DISCO_REGISTRY=http://localhost:8000
-disco install snow
-producer | disco -scene snow
+disco install fire
+producer | disco -scene fire
 ```
 
 This picks the newest version for your machine, checks its checksum and puts
-`disco-snow` next to `disco`. Install again to upgrade, or delete the file to
+`disco-fire` next to `disco`. Install again to upgrade, or delete the file to
 uninstall.
 
 A plugin does not have to come from a registry: disco also runs any
@@ -94,7 +94,7 @@ producer | disco -scene pulse
 - disco stops a plugin that takes more than 2 seconds to draw.
 - If a plugin panics, disco quits and shows the reason.
 
-[disco-snow](https://github.com/nhomble/disco-snow) is a complete example with
+[disco-fire](https://github.com/nhomble/disco-fire) is a complete example with
 tests.
 
 ### Share it
