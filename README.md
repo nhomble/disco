@@ -5,7 +5,13 @@ Draw numbers as moving pictures in your terminal.
 ## Install
 
 ```sh
-make install
+brew install nhomble/tap/disco
+```
+
+Or with Go:
+
+```sh
+go install github.com/nhomble/disco/cmd/disco@latest
 ```
 
 ## Usage

@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags:
+    - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Go
+      uses: actions/setup-go@v5
+      with:
+        go-version-file: go.mod
+
+    - name: Test
+      run: make test
+
+    - name: Build
+      run: make dist
+
+    - name: Publish
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+
+  homebrew:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+    - uses: nhomble/homebrew-tap/bump@main
+      with:
+        formula: disco
+        tag: ${{ github.ref_name }}
+        token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
