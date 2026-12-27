@@ -95,16 +95,15 @@ func showNext(screen *terminal.Screen, s disco.Scene, levels []float64, seconds 
 	return screen.Show(img)
 }
 
-// findPlugin looks where install puts plugins, then on the PATH.
+// findPlugin looks on the PATH, then where install puts plugins.
 func findPlugin(name string) (string, error) {
+	if program, err := exec.LookPath("disco-" + name); err == nil {
+		return program, nil
+	}
 	if dir, err := ownDir(); err == nil {
 		if program, err := exec.LookPath(filepath.Join(dir, "disco-"+name)); err == nil {
 			return program, nil
 		}
 	}
-	program, err := exec.LookPath("disco-" + name)
-	if err != nil {
-		return "", fmt.Errorf("no scene called %q, and no disco-%s on the PATH", name, name)
-	}
-	return program, nil
+	return "", fmt.Errorf("no scene called %q, and no disco-%s on the PATH", name, name)
 }

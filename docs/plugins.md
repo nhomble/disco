@@ -74,12 +74,11 @@ func (p *pulse) Draw(img *image.RGBA) {
 func main() { disco.Serve(&pulse{}) }
 ```
 
-Build it and put it on your `PATH`:
+Build it and run it from the current folder:
 
 ```sh
 go mod tidy
-go install
-producer | disco -scene pulse
+go build && producer | PATH="$PWD:$PATH" disco -scene pulse
 ```
 
 ### Good to know
