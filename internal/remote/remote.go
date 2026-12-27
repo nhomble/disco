@@ -126,18 +126,9 @@ func (s *Scene) Draw(img *image.RGBA) {
 		return
 	}
 	s.next.Width, s.next.Height = img.Rect.Dx(), img.Rect.Dy()
-	var pixels []byte
-	call := s.calls.Go("Plugin.Render", s.next, &pixels, make(chan *rpc.Call, 1))
-	var err error
-	select {
-	case <-call.Done:
-		err = call.Error
-		if err == nil && len(pixels) != len(img.Pix) {
-			err = fmt.Errorf("sent %d bytes for a picture of %d", len(pixels), len(img.Pix))
-		}
-	case <-time.After(drawTimeout):
-		err = fmt.Errorf("no picture after %v", drawTimeout)
-		s.program.Process.Kill() // a stuck program would ignore the polite request
+	pixels, err := s.render()
+	if err == nil && len(pixels) != len(img.Pix) {
+		err = fmt.Errorf("sent %d bytes for a picture of %d", len(pixels), len(img.Pix))
 	}
 	if err != nil {
 		s.process.Kill() // waits for the program, so that stderr is complete
@@ -145,6 +136,18 @@ func (s *Scene) Draw(img *image.RGBA) {
 		return
 	}
 	copy(img.Pix, pixels)
+}
+
+func (s *Scene) render() ([]byte, error) {
+	var pixels []byte
+	call := s.calls.Go("Plugin.Render", s.next, &pixels, make(chan *rpc.Call, 1))
+	select {
+	case <-call.Done:
+		return pixels, call.Error
+	case <-time.After(drawTimeout):
+		s.program.Process.Kill() // a stuck program would ignore the polite request
+		return nil, fmt.Errorf("no picture after %v", drawTimeout)
+	}
 }
 
 // Err reports why Draw stopped drawing, or nil.
