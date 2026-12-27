@@ -86,7 +86,8 @@ func run(name string, fps int) error {
 		return err
 	}
 	defer screen.Close()
-	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+	// Not SIGHUP: restoring a terminal that has closed can suspend us forever.
+	stop, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 
 	frames := readFrames(os.Stdin)
