@@ -30,28 +30,4 @@ Or your music, with [bpm](https://github.com/nhomble/bpm):
 bpm -f -json | jq --unbuffered -r '.bands | join(" ")' | disco
 ```
 
-## Plugins
-
-Plugins come from a [registry](https://github.com/nhomble/disco-registry):
-
-```sh
-export DISCO_REGISTRY=http://localhost:8000
-disco install snow
-producer | disco -scene snow
-```
-
-## Your own scenes
-
-A scene can be a separate program, named `disco-NAME` and on your `PATH`:
-
-```go
-package main
-
-import "github.com/nhomble/disco"
-
-func main() { disco.Serve(&myScene{}) }
-```
-
-`myScene` needs the two methods of `disco.Scene`. Run it with
-`disco -scene NAME`. See
-[disco-snow](https://github.com/nhomble/disco-snow) for a complete one.
+Scenes can also be plugins. See [how to install or create one](docs/plugins.md).
