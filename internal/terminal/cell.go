@@ -9,7 +9,10 @@ import (
 // left, 2 for upper right, 4 for lower left and 8 for lower right.
 var shapes = [16]string{" ", "▘", "▝", "▀", "▖", "▌", "▞", "▛", "▗", "▚", "▐", "▜", "▄", "▙", "▟", "█"}
 
-const fullBlock = 15
+const (
+	fullBlock        = 15
+	pixelsPerQuarter = cellWidth * cellHeight / 4
+)
 
 // A cell is one character, which can only show two colors.
 type cell struct {
@@ -19,57 +22,58 @@ type cell struct {
 
 // newCell finds the character that looks most like the pixels at (x, y).
 func newCell(img *image.RGBA, x, y int) cell {
-	var quarters [4]rgb
+	var quarters [4]colorSum
 	for i := range quarters {
 		left, top := x+i%2, y+i/2*2
-		quarters[i] = mean(toRGB(img.RGBAAt(left, top)), toRGB(img.RGBAAt(left, top+1)))
+		quarters[i].add(img.RGBAAt(left, top))
+		quarters[i].add(img.RGBAAt(left, top+1))
+	}
+	total := quarters[0].plus(quarters[1]).plus(quarters[2]).plus(quarters[3])
+	best := cell{shape: fullBlock, text: total.mean()}
+	if quarters[0] == quarters[1] && quarters[0] == quarters[2] && quarters[0] == quarters[3] {
+		return best
 	}
 
-	var best cell
-	bestError := -1.0
+	bestScore := total.likeness()
 	// Shapes without the upper left quarter are others with the colors swapped.
-	for shape := fullBlock; shape > 0; shape -= 2 {
-		filled, empty := make([]rgb, 0, 4), make([]rgb, 0, 4) // no allocation at a fixed size
+	for shape := fullBlock - 2; shape > 0; shape -= 2 {
+		var filled colorSum
 		for i, quarter := range quarters {
 			if shape>>i&1 == 1 {
-				filled = append(filled, quarter)
-			} else {
-				empty = append(empty, quarter)
+				filled = filled.plus(quarter)
 			}
 		}
-		text, background := mean(filled...), mean(empty...)
-		if e := distance(text, filled) + distance(background, empty); bestError < 0 || e < bestError {
-			best, bestError = cell{shape, text.color(), background.color()}, e
+		empty := total.minus(filled)
+		if score := filled.likeness() + empty.likeness(); score > bestScore {
+			best, bestScore = cell{shape, filled.mean(), empty.mean()}, score
 		}
 	}
 	return best
 }
 
-type rgb [3]float64
+type colorSum struct{ r, g, b, pixels int }
 
-func toRGB(c color.RGBA) rgb { return rgb{float64(c.R), float64(c.G), float64(c.B)} }
-
-func (c rgb) color() color.RGBA {
-	return color.RGBA{uint8(c[0] + 0.5), uint8(c[1] + 0.5), uint8(c[2] + 0.5), 255}
+func (s *colorSum) add(c color.RGBA) {
+	*s = s.plus(colorSum{int(c.R), int(c.G), int(c.B), 1})
 }
 
-func mean(colors ...rgb) rgb {
-	var sum rgb
-	for _, c := range colors {
-		sum[0] += c[0]
-		sum[1] += c[1]
-		sum[2] += c[2]
-	}
-	n := float64(max(1, len(colors)))
-	return rgb{sum[0] / n, sum[1] / n, sum[2] / n}
+func (s colorSum) plus(o colorSum) colorSum {
+	return colorSum{s.r + o.r, s.g + o.g, s.b + o.b, s.pixels + o.pixels}
 }
 
-// distance adds up how far the colors are from c, squared.
-func distance(c rgb, colors []rgb) float64 {
-	sum := 0.0
-	for _, other := range colors {
-		r, g, b := c[0]-other[0], c[1]-other[1], c[2]-other[2]
-		sum += r*r + g*g + b*b
-	}
-	return sum
+func (s colorSum) minus(o colorSum) colorSum {
+	return colorSum{s.r - o.r, s.g - o.g, s.b - o.b, s.pixels - o.pixels}
+}
+
+func (s colorSum) mean() color.RGBA {
+	round := func(sum int) uint8 { return uint8((sum + s.pixels/2) / s.pixels) }
+	return color.RGBA{round(s.r), round(s.g), round(s.b), 255}
+}
+
+// likeness is higher the more alike the colors in the sum are. The split of a
+// cell with the highest total has the least squared error, because the error is
+// the sum of all squares, which no split changes, minus this.
+func (s colorSum) likeness() int {
+	const divisible = 3 * 4 * pixelsPerQuarter // by any number of quarters, to stay exact
+	return (s.r*s.r + s.g*s.g + s.b*s.b) * (divisible / s.pixels)
 }

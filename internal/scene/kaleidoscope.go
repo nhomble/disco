@@ -23,6 +23,9 @@ var rainbow = []color.RGBA{
 type Kaleidoscope struct {
 	drift, hue    float64
 	energy, pulse float64
+
+	size   image.Point
+	folded []point // kept between frames because folding is slow
 }
 
 func (k *Kaleidoscope) Update(levels []float64, seconds float64) {
@@ -35,14 +38,36 @@ func (k *Kaleidoscope) Update(levels []float64, seconds float64) {
 }
 
 func (k *Kaleidoscope) Draw(img *image.RGBA) {
-	width, height := float64(img.Rect.Dx()), float64(img.Rect.Dy())
-	scale := zoom * (1 - 0.2*k.pulse) * 2 / min(width, height)
-	for y := range img.Rect.Dy() {
-		for x := range img.Rect.Dx() {
-			u, v := fold((float64(x)+0.5-width/2)*scale, (float64(y)+0.5-height/2)*scale)
-			img.SetRGBA(x, y, k.colorAt(u, v))
+	width, height := img.Rect.Dx(), img.Rect.Dy()
+	if size := img.Rect.Size(); size != k.size {
+		k.size, k.folded = size, foldQuarter(size)
+	}
+	scale := zoom * (1 - 0.2*k.pulse) * 2 / float64(min(width, height))
+	i := 0
+	for y := range (height + 1) / 2 {
+		for x := range (width + 1) / 2 {
+			c := k.colorAt(k.folded[i].u*scale, k.folded[i].v*scale)
+			i++
+			img.SetRGBA(x, y, c)
+			img.SetRGBA(width-1-x, y, c)
+			img.SetRGBA(x, height-1-y, c)
+			img.SetRGBA(width-1-x, height-1-y, c)
 		}
 	}
+}
+
+type point struct{ u, v float64 }
+
+// foldQuarter folds the upper left quarter of a picture. The rest mirrors it.
+func foldQuarter(size image.Point) []point {
+	var folded []point
+	for y := range (size.Y + 1) / 2 {
+		for x := range (size.X + 1) / 2 {
+			u, v := fold(float64(x)+0.5-float64(size.X)/2, float64(y)+0.5-float64(size.Y)/2)
+			folded = append(folded, point{u, v})
+		}
+	}
+	return folded
 }
 
 // fold maps every point into one half wedge, which is what makes the mirrors.
