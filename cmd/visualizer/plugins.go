@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
+	"syscall"
 
 	"github.com/nhomble/visualizer/internal/registry"
 	"github.com/nhomble/visualizer/internal/remote"
@@ -22,7 +25,9 @@ func install(name string) error {
 	if err != nil {
 		return err
 	}
-	version, err := registry.Install(base, name, remote.ProtocolVersion, dir)
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	version, err := registry.Install(ctx, base, name, remote.ProtocolVersion, dir)
 	if err != nil {
 		return err
 	}

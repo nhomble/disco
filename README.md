@@ -33,7 +33,13 @@ bpm -f -json | jq --unbuffered -r '.bands | join(" ")' | visualizer
 ## Plugins
 
 ```sh
-make registry && python3 -m http.server -d registry 8000 &
+make registry
+python3 -m http.server -d registry 8000
+```
+
+Then, in another terminal:
+
+```sh
 export VISUALIZER_REGISTRY=http://localhost:8000
 visualizer install fire
 producer | visualizer -scene fire

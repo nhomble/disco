@@ -14,5 +14,5 @@ for source in examples/visualizer-*; do
 	go build -trimpath -ldflags="-w -s" -o "$out/$platform/$program$suffix" "./$source"
 	sum=$(shasum -a 256 "$out/$platform/$program$suffix" | cut -d ' ' -f 1)
 	echo "{\"url\": \"$platform/$program$suffix\", \"sha256\": \"$sum\"}" > "$out/$platform.json"
-	echo "{\"versions\": [{\"version\": \"$version\", \"protocol\": $protocol}]}" > "registry/$name/versions.json"
+	echo "{\"versions\": [{\"version\": \"$version\", \"protocol\": $protocol, \"platforms\": [\"$platform\"]}]}" > "registry/$name/versions.json"
 done
