@@ -2,12 +2,12 @@
 package remote
 
 import (
-	"bytes"
 	"fmt"
 	"image"
 	"net/rpc"
+	"os"
 	"os/exec"
-	"strings"
+	"time"
 
 	"github.com/hashicorp/go-hclog"
 	"github.com/hashicorp/go-plugin"
@@ -23,7 +23,10 @@ var handshake = plugin.HandshakeConfig{
 	MagicCookieValue: "scene",
 }
 
-const pluginName = "scene"
+const (
+	pluginName  = "scene"
+	drawTimeout = 2 * time.Second
+)
 
 type scene interface {
 	Update(levels []float64, seconds float64)
@@ -74,20 +77,30 @@ func (p *scenePlugin) Client(_ *plugin.MuxBroker, c *rpc.Client) (any, error) {
 // Scene is the visualizer's side of a scene in another process.
 type Scene struct {
 	name    string
+	program *exec.Cmd
 	process *plugin.Client
 	calls   *rpc.Client
-	stderr  *bytes.Buffer
+	stderr  *tail
 	next    RenderArgs
 	err     error
 }
 
 // Open starts the program and connects to it.
 func Open(program string) (*Scene, error) {
-	stderr := &bytes.Buffer{}
+	// go-plugin gives the program our stdin, where it could swallow the levels.
+	nothing, err := os.Open(os.DevNull)
+	if err != nil {
+		return nil, err
+	}
+	defer nothing.Close()
+	defer func(stdin *os.File) { os.Stdin = stdin }(os.Stdin)
+	os.Stdin = nothing
+
+	command, stderr := exec.Command(program), &tail{}
 	process := plugin.NewClient(&plugin.ClientConfig{
 		HandshakeConfig: handshake,
 		Plugins:         plugin.PluginSet{pluginName: &scenePlugin{}},
-		Cmd:             exec.Command(program),
+		Cmd:             command,
 		Stderr:          stderr,
 		Logger:          hclog.NewNullLogger(),
 	})
@@ -101,7 +114,7 @@ func Open(program string) (*Scene, error) {
 		process.Kill()
 		return nil, fmt.Errorf("%s: %w", program, err)
 	}
-	return &Scene{name: program, process: process, calls: calls.(*rpc.Client), stderr: stderr}, nil
+	return &Scene{name: program, program: command, process: process, calls: calls.(*rpc.Client), stderr: stderr}, nil
 }
 
 func (s *Scene) Update(levels []float64, seconds float64) {
@@ -114,10 +127,21 @@ func (s *Scene) Draw(img *image.RGBA) {
 	}
 	s.next.Width, s.next.Height = img.Rect.Dx(), img.Rect.Dy()
 	var pixels []byte
-	if err := s.calls.Call("Plugin.Render", s.next, &pixels); err != nil {
+	call := s.calls.Go("Plugin.Render", s.next, &pixels, make(chan *rpc.Call, 1))
+	var err error
+	select {
+	case <-call.Done:
+		err = call.Error
+		if err == nil && len(pixels) != len(img.Pix) {
+			err = fmt.Errorf("sent %d bytes for a picture of %d", len(pixels), len(img.Pix))
+		}
+	case <-time.After(drawTimeout):
+		err = fmt.Errorf("no picture after %v", drawTimeout)
+		s.program.Process.Kill() // a stuck program would ignore the polite request
+	}
+	if err != nil {
 		s.process.Kill() // waits for the program, so that stderr is complete
-		reason, _, _ := strings.Cut(s.stderr.String(), "\n")
-		s.err = fmt.Errorf("%s stopped: %w: %s", s.name, err, reason)
+		s.err = fmt.Errorf("%s stopped: %w %s", s.name, err, s.stderr.reason())
 		return
 	}
 	copy(img.Pix, pixels)
