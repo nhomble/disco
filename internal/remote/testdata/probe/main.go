@@ -8,7 +8,7 @@ import (
 	"image/color"
 	"os"
 
-	"github.com/nhomble/visualizer/viz"
+	"github.com/nhomble/disco"
 )
 
 type probe struct {
@@ -30,9 +30,9 @@ func (p *probe) Draw(img *image.RGBA) {
 		select {}
 	}
 	if n, _ := os.Stdin.Read(make([]byte, 1)); n > 0 {
-		panic("read the input of visualizer")
+		panic("read the input of disco")
 	}
 	img.SetRGBA(img.Rect.Dx()-1, img.Rect.Dy()-1, color.RGBA{R: uint8(p.levels[0] * 100), G: p.frames, A: 255})
 }
 
-func main() { viz.Serve(&probe{}) }
+func main() { disco.Serve(&probe{}) }

@@ -3,7 +3,7 @@
 all: build
 
 build:
-	go build -ldflags="-w -s" -o visualizer ./cmd/visualizer
+	go build -ldflags="-w -s" -o disco ./cmd/disco
 
 test:
 	go vet ./...
@@ -13,7 +13,7 @@ fmt:
 	go fmt ./...
 
 clean:
-	rm -rf visualizer registry
+	rm -rf disco registry
 
 install:
 	go install -ldflags="-w -s" ./cmd/...

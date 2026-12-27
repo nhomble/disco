@@ -1,11 +1,11 @@
-// Package viz lets another program add a scene to visualizer. Name the program
-// visualizer-NAME, put it on the PATH, and run visualizer -scene NAME.
-package viz
+// Package disco lets another program add a scene to disco. Name the program
+// disco-NAME, put it on the PATH, and run disco -scene NAME.
+package disco
 
 import (
 	"image"
 
-	"github.com/nhomble/visualizer/internal/remote"
+	"github.com/nhomble/disco/internal/remote"
 )
 
 // A Scene turns levels from 0 to 1 into a moving picture. Update and Draw take
@@ -16,7 +16,7 @@ type Scene interface {
 	Draw(img *image.RGBA)
 }
 
-// Serve hands the scene to the visualizer that started this program.
+// Serve hands the scene to the disco that started this program.
 func Serve(s Scene) {
 	remote.Serve(s)
 }

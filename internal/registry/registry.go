@@ -52,9 +52,9 @@ type download struct {
 
 func programFile(name string) string {
 	if runtime.GOOS == "windows" {
-		return "visualizer-" + name + ".exe"
+		return "disco-" + name + ".exe"
 	}
-	return "visualizer-" + name
+	return "disco-" + name
 }
 
 // Install puts the newest version of a plugin that speaks the protocol and runs

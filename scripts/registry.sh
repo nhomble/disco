@@ -6,9 +6,9 @@ protocol=1
 platform=$(go env GOOS)_$(go env GOARCH)
 suffix=$(go env GOEXE)
 
-for source in examples/visualizer-*; do
+for source in examples/disco-*; do
 	program=$(basename "$source")
-	name=${program#visualizer-}
+	name=${program#disco-}
 	out=registry/$name/$version
 	mkdir -p "$out/$platform"
 	go build -trimpath -ldflags="-w -s" -o "$out/$platform/$program$suffix" "./$source"

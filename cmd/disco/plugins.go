@@ -10,11 +10,11 @@ import (
 	"path/filepath"
 	"syscall"
 
-	"github.com/nhomble/visualizer/internal/registry"
-	"github.com/nhomble/visualizer/internal/remote"
+	"github.com/nhomble/disco/internal/registry"
+	"github.com/nhomble/disco/internal/remote"
 )
 
-const registryVariable = "VISUALIZER_REGISTRY"
+const registryVariable = "DISCO_REGISTRY"
 
 func install(name string) error {
 	base := os.Getenv(registryVariable)
@@ -38,18 +38,18 @@ func install(name string) error {
 // findPlugin looks where install puts plugins, then on the PATH.
 func findPlugin(name string) (string, error) {
 	if dir, err := ownDir(); err == nil {
-		if program, err := exec.LookPath(filepath.Join(dir, "visualizer-"+name)); err == nil {
+		if program, err := exec.LookPath(filepath.Join(dir, "disco-"+name)); err == nil {
 			return program, nil
 		}
 	}
-	program, err := exec.LookPath("visualizer-" + name)
+	program, err := exec.LookPath("disco-" + name)
 	if err != nil {
-		return "", fmt.Errorf("no scene called %q, and no visualizer-%s on the PATH", name, name)
+		return "", fmt.Errorf("no scene called %q, and no disco-%s on the PATH", name, name)
 	}
 	return program, nil
 }
 
-// ownDir is the folder that visualizer itself is in.
+// ownDir is the folder that disco itself is in.
 func ownDir() (string, error) {
 	self, err := os.Executable()
 	return filepath.Dir(self), err

@@ -1,4 +1,4 @@
-// Command visualizer-fire is an example plugin: flames fed by the levels.
+// Command disco-fire is an example plugin: flames fed by the levels.
 package main
 
 import (
@@ -6,7 +6,7 @@ import (
 	"image/color"
 	"math/rand"
 
-	"github.com/nhomble/visualizer/viz"
+	"github.com/nhomble/disco"
 )
 
 const pixelsPerFrame = 2 // how fast the flames rise
@@ -58,4 +58,4 @@ func flame(heat float64) color.RGBA {
 	return color.RGBA{channel(0), channel(1), channel(2), 255}
 }
 
-func main() { viz.Serve(&fire{}) }
+func main() { disco.Serve(&fire{}) }

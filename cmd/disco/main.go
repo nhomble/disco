@@ -1,4 +1,4 @@
-// Command visualizer draws the numbers it reads from stdin.
+// Command disco draws the numbers it reads from stdin.
 package main
 
 import (
@@ -15,27 +15,27 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/nhomble/visualizer/internal/remote"
-	"github.com/nhomble/visualizer/internal/scene"
-	"github.com/nhomble/visualizer/internal/terminal"
-	"github.com/nhomble/visualizer/viz"
+	"github.com/nhomble/disco"
+	"github.com/nhomble/disco/internal/remote"
+	"github.com/nhomble/disco/internal/scene"
+	"github.com/nhomble/disco/internal/terminal"
 )
 
 var (
 	sceneNames = []string{"bars", "waterfall", "kaleidoscope"}
-	scenes     = []viz.Scene{&scene.Bars{}, &scene.Waterfall{}, &scene.Kaleidoscope{}}
+	scenes     = []disco.Scene{&scene.Bars{}, &scene.Waterfall{}, &scene.Kaleidoscope{}}
 )
 
 func main() {
 	log.SetFlags(0)
-	log.SetPrefix("visualizer: ")
+	log.SetPrefix("disco: ")
 
-	name := flag.String("scene", sceneNames[0], strings.Join(sceneNames, ", ")+", or NAME to run visualizer-NAME from the PATH")
+	name := flag.String("scene", sceneNames[0], strings.Join(sceneNames, ", ")+", or NAME to run disco-NAME from the PATH")
 	fps := flag.Int("fps", 30, "frames drawn per second")
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(),
-			"usage: producer | visualizer [-scene name] [-fps n]\n",
-			"       visualizer install plugin\n\n",
+			"usage: producer | disco [-scene name] [-fps n]\n",
+			"       disco install plugin\n\n",
 			"Each line of input is one frame of numbers from 0 to 1, separated by spaces.\n",
 			"Press space for the next scene and q to quit.\n\n")
 		flag.PrintDefaults()
@@ -124,7 +124,7 @@ func run(name string, fps int) error {
 	}
 }
 
-func showNext(screen *terminal.Screen, s viz.Scene, levels []float64, seconds float64) error {
+func showNext(screen *terminal.Screen, s disco.Scene, levels []float64, seconds float64) error {
 	img, err := screen.NewImage()
 	if err != nil {
 		return err

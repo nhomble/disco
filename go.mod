@@ -1,4 +1,4 @@
-module github.com/nhomble/visualizer
+module github.com/nhomble/disco
 
 go 1.26.2
 

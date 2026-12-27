@@ -12,7 +12,7 @@ import (
 
 func openProbe(t testing.TB) *Scene {
 	t.Helper()
-	program := filepath.Join(t.TempDir(), "visualizer-probe.exe") // Windows needs the suffix
+	program := filepath.Join(t.TempDir(), "disco-probe.exe") // Windows needs the suffix
 	if out, err := exec.Command("go", "build", "-o", program, "./testdata/probe").CombinedOutput(); err != nil {
 		t.Fatalf("%v: %s", err, out)
 	}

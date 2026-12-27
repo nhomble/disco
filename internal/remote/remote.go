@@ -19,7 +19,7 @@ const ProtocolVersion = 1
 // The cookie only makes a plugin explain itself when a person runs it directly.
 var handshake = plugin.HandshakeConfig{
 	ProtocolVersion:  ProtocolVersion,
-	MagicCookieKey:   "VISUALIZER_PLUGIN",
+	MagicCookieKey:   "DISCO_PLUGIN",
 	MagicCookieValue: "scene",
 }
 
@@ -74,7 +74,7 @@ func (p *scenePlugin) Client(_ *plugin.MuxBroker, c *rpc.Client) (any, error) {
 	return c, nil
 }
 
-// Scene is the visualizer's side of a scene in another process.
+// Scene is disco's side of a scene in another process.
 type Scene struct {
 	program *exec.Cmd
 	process *plugin.Client
