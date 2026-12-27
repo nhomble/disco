@@ -116,21 +116,25 @@ func run(name string, fps int) error {
 			}
 			levels = frame.levels
 		case now := <-tick.C:
-			img, err := screen.NewImage()
-			if err != nil {
-				return err
-			}
-			scenes[current].Update(levels, now.Sub(drawn).Seconds())
-			scenes[current].Draw(img)
-			if plugin, ok := scenes[current].(*remote.Scene); ok && plugin.Err() != nil {
-				return plugin.Err()
-			}
-			if err := screen.Show(img); err != nil {
+			if err := showNext(screen, scenes[current], levels, now.Sub(drawn).Seconds()); err != nil {
 				return err
 			}
 			drawn = now
 		}
 	}
+}
+
+func showNext(screen *terminal.Screen, s viz.Scene, levels []float64, seconds float64) error {
+	img, err := screen.NewImage()
+	if err != nil {
+		return err
+	}
+	s.Update(levels, seconds)
+	s.Draw(img)
+	if plugin, ok := s.(*remote.Scene); ok && plugin.Err() != nil {
+		return plugin.Err()
+	}
+	return screen.Show(img)
 }
 
 func usageError(format string, args ...any) {
