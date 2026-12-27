@@ -39,3 +39,14 @@ jobs:
         formula: disco
         tag: ${{ github.ref_name }}
         token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+
+  scoop:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+    - uses: nhomble/scoop-bucket/bump@main
+      with:
+        manifest: disco
+        tag: ${{ github.ref_name }}
+        token: ${{ secrets.SCOOP_BUCKET_TOKEN }}
