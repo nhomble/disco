@@ -76,7 +76,6 @@ func (p *scenePlugin) Client(_ *plugin.MuxBroker, c *rpc.Client) (any, error) {
 
 // Scene is the visualizer's side of a scene in another process.
 type Scene struct {
-	name    string
 	program *exec.Cmd
 	process *plugin.Client
 	calls   *rpc.Client
@@ -114,7 +113,7 @@ func Open(program string) (*Scene, error) {
 		process.Kill()
 		return nil, fmt.Errorf("%s: %w", program, err)
 	}
-	return &Scene{name: program, program: command, process: process, calls: calls.(*rpc.Client), stderr: stderr}, nil
+	return &Scene{program: command, process: process, calls: calls.(*rpc.Client), stderr: stderr}, nil
 }
 
 func (s *Scene) Update(levels []float64, seconds float64) {
@@ -132,7 +131,7 @@ func (s *Scene) Draw(img *image.RGBA) {
 	}
 	if err != nil {
 		s.process.Kill() // waits for the program, so that stderr is complete
-		s.err = fmt.Errorf("%s stopped: %w %s", s.name, err, s.stderr.reason())
+		s.err = fmt.Errorf("%s stopped: %w %s", s.program.Path, err, s.stderr.reason())
 		return
 	}
 	copy(img.Pix, pixels)
