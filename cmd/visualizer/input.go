@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+const maxLine = 1 << 20
+
 type frame struct {
 	levels []float64
 	err    error
@@ -20,7 +22,9 @@ func readFrames(r io.Reader) <-chan frame {
 	go func() {
 		defer close(frames)
 		lines := bufio.NewScanner(r)
-		for number := 1; lines.Scan(); number++ {
+		lines.Buffer(nil, maxLine)
+		number := 1
+		for ; lines.Scan(); number++ {
 			levels, err := parseLevels(lines.Text())
 			if err != nil {
 				err = fmt.Errorf("line %d: %w", number, err)
@@ -28,7 +32,7 @@ func readFrames(r io.Reader) <-chan frame {
 			frames <- frame{levels, err}
 		}
 		if err := lines.Err(); err != nil {
-			frames <- frame{err: err}
+			frames <- frame{err: fmt.Errorf("line %d: %w", number, err)}
 		}
 	}()
 	return frames

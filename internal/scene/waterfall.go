@@ -5,11 +5,11 @@ import (
 	"image/color"
 )
 
-const maxHistory = 1000 // more rows than any terminal shows
+const maxHistory = 4000 // more rows than any terminal shows
 
 var glow = []color.RGBA{rgb(0x000000), rgb(0x3b0f70), rgb(0xb5367a), rgb(0xfb8861), rgb(0xfcfdbf)}
 
-// Waterfall draws each frame of levels as a row, newest at the bottom.
+// Waterfall draws the levels at every update as a row, newest at the bottom.
 type Waterfall struct {
 	history [][]float64
 }

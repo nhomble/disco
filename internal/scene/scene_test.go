@@ -3,6 +3,7 @@ package scene
 import (
 	"image"
 	"image/color"
+	"math"
 	"testing"
 )
 
@@ -61,6 +62,29 @@ func TestWaterfallNewestAtBottom(t *testing.T) {
 	img := draw(waterfall, 1, 2)
 	if top, bottom := img.RGBAAt(0, 0), img.RGBAAt(0, 1); top != glow[0] || bottom != glow[len(glow)-1] {
 		t.Errorf("top %v, bottom %v", top, bottom)
+	}
+}
+
+func TestFoldMirrorsWedges(t *testing.T) {
+	const wedge = 2 * math.Pi / wedges
+	wantU, wantV := fold(math.Cos(0.1), math.Sin(0.1))
+	for i := range wedges {
+		for _, angle := range []float64{float64(i)*wedge + 0.1, float64(i)*wedge - 0.1} {
+			u, v := fold(math.Cos(angle), math.Sin(angle))
+			if math.Hypot(u-wantU, v-wantV) > 1e-9 {
+				t.Errorf("angle %.2f folds to (%.3f, %.3f), want (%.3f, %.3f)", angle, u, v, wantU, wantV)
+			}
+		}
+	}
+}
+
+func TestWaterfallForgetsOnlyTheOldest(t *testing.T) {
+	waterfall := &Waterfall{}
+	for range maxHistory + 5 {
+		waterfall.Update([]float64{1}, 0)
+	}
+	if len(waterfall.history) != maxHistory {
+		t.Errorf("kept %d rows, want %d", len(waterfall.history), maxHistory)
 	}
 }
 

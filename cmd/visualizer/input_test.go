@@ -21,13 +21,13 @@ func TestReadFrames(t *testing.T) {
 }
 
 func TestReadFramesNamesTheBadLine(t *testing.T) {
-	for _, input := range []string{"0.1\n0.2 loud\n", "0.1\nNaN\n"} {
+	for _, input := range []string{"0.1\n0.2 loud\n", "0.1\nNaN\n", "0.1\n" + strings.Repeat("0.5 ", maxLine)} {
 		var err error
 		for frame := range readFrames(strings.NewReader(input)) {
 			err = frame.err
 		}
 		if err == nil || !strings.HasPrefix(err.Error(), "line 2: ") {
-			t.Errorf("%q: got error %v, want one about line 2", input, err)
+			t.Errorf("%.20q: got error %v, want one about line 2", input, err)
 		}
 	}
 }

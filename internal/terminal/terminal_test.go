@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"math/rand"
+	"strings"
 	"testing"
 )
 
@@ -32,6 +33,23 @@ func TestEncode(t *testing.T) {
 		"\033[48;2;0;0;255m▚"
 	if got := string(encode(img)); got != want {
 		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+func TestEncodeMovesDownForEachRow(t *testing.T) {
+	img := image.NewRGBA(image.Rect(0, 0, cellWidth, 2*cellHeight))
+	if got := string(encode(img)); !strings.HasPrefix(got, "\033[1;1H") || !strings.Contains(got, "\033[2;1H") {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestCellBlendsEveryPixel(t *testing.T) {
+	img := image.NewRGBA(image.Rect(0, 0, cellWidth, cellHeight))
+	for i := 0; i < len(img.Pix); i += 4 {
+		img.Pix[i] = uint8(i / 4 / cellWidth % 2 * 200) // every other row
+	}
+	if got, want := newCell(img, 0, 0).text, (color.RGBA{R: 100, A: 255}); got != want {
+		t.Errorf("got %v, want %v", got, want)
 	}
 }
 
