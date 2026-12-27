@@ -1,4 +1,4 @@
-// Command disco draws the numbers it reads from stdin.
+// Command disco is a music visualizer for the terminal.
 package main
 
 import (
@@ -21,7 +21,8 @@ func main() {
 		fmt.Fprint(flag.CommandLine.Output(),
 			"usage: producer | disco [-scene name] [-fps n]\n",
 			"       disco install plugin\n\n",
-			"Each line of input is one frame of numbers from 0 to 1, separated by spaces.\n",
+			"A music visualizer for the terminal. Each line of input is one set of levels:\n",
+			"numbers from 0 to 1, separated by spaces.\n",
 			"Press space for the next scene and q to quit.\n\n")
 		flag.PrintDefaults()
 	}
